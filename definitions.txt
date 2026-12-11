@@ -1,0 +1,2 @@
+Methylation: A small chemical tag that can attach to DNA. It doesn't change the DNA's genetic code, 
+but it can influence how active a nearby gene is. 

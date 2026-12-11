@@ -1,0 +1,26 @@
+CS 474 FINAL PROJECT REQUIREMENTS
+
+PROJECT SCOPE
+- Complete a substantial project of your own choosing. The core challenge must use deep learning.
+- A novel, substantive idea and dataset are preferred. A standard deep-learning method on a novel dataset is acceptable if the project includes substantial evaluation and experimentation.
+- Get instructor approval before implementing a state-of-the-art method from the literature.
+- Publicly available code may be used.
+
+TIME REQUIREMENTS AND LOG
+- Keep a daily time log with the date, hours worked, and a brief description of activities. Undocumented time will not count.
+- At least 20 hours must involve designing, building, debugging, testing, or experimenting with deep-learning models, or analyzing results. Do not count time spent waiting for model training to finish.
+- Count no more than 5 hours of research and reading, and no more than 10 hours of preparation, including dataset preparation, collection, cleaning, or setup work.
+- The maximum credited time is 30 hours; additional hours earn no extra credit.
+
+SUBMISSION AND REPORT
+- Submit a polished PDF writeup. The project description should be 1–2 pages, with a time log of no more than 1 page; the total submission must not exceed 3 pages.
+- Describe the problem, dataset, exploratory analysis, technical approach, and results.
+- Discuss the dataset's source and publisher, who may care about it, the problem type (such as supervised or unsupervised, classification or regression), and relevant background knowledge and prior approaches.
+- Describe the exploratory data analysis and include relevant visualizations.
+- Explain the model, its topology and rationale, training/inference method, data partitioning, parameter count, optimizer, and any pretrained weights.
+- Analyze results on a held-out test split, including an appropriate final metric (RMSE for a regression task), whether the model overfit and how you assessed that, how the approach changed during experimentation, and whether you made progress on the original problem.
+
+GRADING
+- The final project is worth 25% of the overall course grade.
+- Of the 25 percentage points, 20 are based on hours worked and 5 on report quality.
+- The hours score is calculated as total credited hours divided by 30.

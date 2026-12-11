@@ -1,0 +1,17 @@
+CS 474 Final Project Time Log
+
+Record each work session with its date, actual hours, and a short description.
+Do not guess hours. Model training wait time does not count.
+
+Time Log:
+10/10/26 - 1 Hour - Write Proposal
+10/24/26 - 1 Hour - Final Dataset Research
+11/3/26 - 1 Hour - Setting up project directory 
+11/4/26 - 1.5 Hours - Writing code to inspect data
+11/22/26 - 30 minutes - Continue to prepare directory
+11/24/26 - 3 hours - Writing code for extracting age data from dataset
+11/25/26 - 1.5 hours - Writing code for alignment (creating a list of the ages in the order of thier corresponding sample IDs)
+12/8/26 - 5 hours - Designing neural network, preparing data, training, testing, and splitting with PCA 
+12/9/26 - 4 hours - Implementing neural network and evaluating results 
+12/10/26 - 5 hours - Implementing neural network and evaluating results 
+12/11/26 - Fixed extremely low train and test MAE by scaling the targets during training 

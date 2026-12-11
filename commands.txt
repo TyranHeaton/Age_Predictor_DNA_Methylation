@@ -1,0 +1,9 @@
+Run inspect_geo_metadata.py:
+python inspect_geo_metadata.py
+
+Preview of GSE40279_average_beta.txt.gz data:
+gzip -dc GSE40279_average_beta.txt.gz | cut -f1-6 | head -n 6
+
+Preview of GSE40279_sample_key.txt.gz data:
+gzip -dc GSE40279_sample_key.txt.gz | cut -f1-6 | head -n 6
+
