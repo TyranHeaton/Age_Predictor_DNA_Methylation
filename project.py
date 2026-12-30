@@ -89,40 +89,30 @@ print()
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
-print("Shape of the feature training data and testing data (CpG):")
-print(X_train.shape, X_test.shape)
-print("Length of the target training data and testing data (age):")
-print(len(y_train), len(y_test))
-print()
+
+X_fit, X_val, y_fit, y_val = train_test_split(
+    X_train, y_train, test_size=0.2, random_state=42
+)
 
 pca = PCA(n_components=50)
-X_train_pca = pca.fit_transform(X_train)
-X_test_pca = pca.transform(X_test)
-print("Shape of the pca transformed feature training data and testing data (CpG):")
-print(X_train_pca.shape, X_test_pca.shape)
-print("Check for only finite values for training data:")
-print(np.isfinite(X_train_pca).all())
-print("Check for only finite values for testing data:")
-print(np.isfinite(X_test_pca).all())
-print("Amount of variance the PCA components retain:")
-print(pca.explained_variance_ratio_.sum())
+fit_pca = pca.fit_transform(X_fit)
+val_pca = pca.transform(X_val)
+test_pca = pca.transform(X_test)
+
+X_fit_tensor = torch.as_tensor(fit_pca, dtype=torch.float32)
+y_fit_tensor = torch.as_tensor(y_fit, dtype=torch.float32).reshape(-1,1)
+X_val_tensor = torch.as_tensor(val_pca, dtype=torch.float32)
+X_test_tensor = torch.as_tensor(test_pca, dtype=torch.float32)
+
+age_mean = y_fit_tensor.mean()
+age_std = y_fit_tensor.std()
+y_fit_scaled = (y_fit_tensor - age_mean) / age_std
+print("Scaled target tensor mean and std")
+print(y_fit_scaled.mean().item(), y_fit_scaled.std().item())
 print()
 
-X_numeric = X.astype(float)
-missing_count = X_numeric.isna().sum().sum()
-infinite_count = np.isinf(X_numeric.to_numpy()).sum()
-print("Missing feature values:", missing_count)
-print("Infinite feature values:", infinite_count)
-print()
-
-X_train_tensor = torch.tensor(X_train_pca, dtype=torch.float32)
-y_train_tensor = torch.tensor(y_train, dtype=torch.float32).reshape(-1, 1)
-X_test_tensor = torch.tensor(X_test_pca, dtype=torch.float32)
-y_test_tensor = torch.tensor(y_test, dtype=torch.float32).reshape(-1, 1)
-print("X_train_tensor shape:", X_train_tensor.shape)
-print("y_train_tensor shape:", y_train_tensor.shape)
-print("X_test_tensor shape:", X_test_tensor.shape)
-print("y_test_tensor shape:", y_test_tensor.shape)
+print("X_fit_tensor shape, y_fit_tensor shape, X_val_tensor shape, X_test_tensor shape")
+print(X_fit_tensor.shape, y_fit_tensor.shape, X_val_tensor.shape, X_test_tensor.shape)
 print()
 
 neural_network = nn.Sequential(
@@ -133,23 +123,13 @@ neural_network = nn.Sequential(
     nn.Linear(4, 1),
 )
 
-train_targets_mean = y_train_tensor.mean()
-train_targets_std = y_train_tensor.std()
-scaled_targets = (y_train_tensor - train_targets_mean) / train_targets_std
-
-print("Shape of the training predictions scaled:")
-batch = X_train_tensor
-train_predictions_scaled = neural_network(batch)
-print(train_predictions_scaled.shape)
-print()
-
 loss_function = nn.MSELoss()
 optimizer = torch.optim.Adam(neural_network.parameters(), lr=0.001)
 print("Losses every 10 epochs:")
 for epoch in range(100):
     optimizer.zero_grad()
-    train_predictions = neural_network(X_train_tensor)
-    loss = loss_function(train_predictions, scaled_targets)
+    train_predictions = neural_network(X_fit_tensor)
+    loss = loss_function(train_predictions, y_fit_scaled)
     loss.backward()
     optimizer.step()
     if (epoch + 1) % 10 == 0:
@@ -158,32 +138,25 @@ print()
 
 neural_network.eval()
 
-test_predictions_scaled = neural_network(X_test_tensor)
-test_predictions_years = (test_predictions_scaled * train_targets_std + train_targets_mean)
-test_mae = torch.mean(torch.abs(test_predictions_years - y_test_tensor))
-print("Test MAE:", test_mae.item())
+val_predictions_scaled = neural_network(X_val_tensor)
+val_predictions_years = (
+    val_predictions_scaled * age_std + age_mean
+)
+val_actual_years = torch.as_tensor(
+    y_val, dtype=torch.float32
+).reshape(-1, 1)
+val_mae = torch.mean(
+    torch.abs(val_predictions_years - val_actual_years)
+)
+print("Validation MAE:")
+print(val_mae)
 print()
 
-train_predictions_years = (train_predictions_scaled * train_targets_std + train_targets_mean)
-train_mae = torch.mean(torch.abs(train_predictions_years - y_train_tensor))
-print("Train MAE:", train_mae.item())
-print()
-
-print("[Predicted age, Actual age]")
-print(torch.cat((test_predictions_years, y_test_tensor), dim=1))
-print()
-
-print("Baseline MAE:")
-baseline_age = y_train_tensor.mean()
-baseline_predictions = torch.full_like(y_test_tensor, baseline_age.item())
-baseline_mae = torch.mean(torch.abs(baseline_predictions - y_test_tensor))
-print(baseline_mae)
-print()
-
-mean_actual = y_train_tensor.mean().item()
-mean_predicted = train_predictions_years.mean().item()
-print("Mean training age, Mean age predicted for training samples")
-print(mean_actual, mean_predicted)
+val_baseline_mae = torch.mean(
+    torch.abs(val_actual_years - age_mean)
+)
+print("Validation baseline MAE:")
+print(val_baseline_mae)
 print()
 
 
