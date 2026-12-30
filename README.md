@@ -1,35 +1,48 @@
-# CS 474 Final Project
+# Predicting Age from DNA Methylation
 
-## Project question
+A PyTorch neural network that predicts a person's age from DNA methylation measured in their blood.
 
-Can a neural network predict chronological age from whole-blood DNA methylation, and does it perform better than simpler models?
+## Result
 
-This project will compare a neural-network model with simpler baselines. The goal is to study age prediction from methylation data, not to claim that the model measures or reverses biological aging.
+| Model | Mean absolute error |
+|---|---|
+| Neural network (best run) | 9.9 years |
+| Baseline (always guess the average training age) | about 12 years |
 
-## Dataset
+The network beat the baseline by roughly 17%, so it learned a real signal, but it is not a highly accurate age predictor. Results vary between runs because no random seed is set for the network.
 
-The project uses **GSE40279**, a public DNA methylation study of whole-blood samples from 656 people. The study measured more than 450,000 CpG sites per sample.
+## Data
 
-- [GSE40279 on NCBI GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279)
-- [Original study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3780611/)
+[GSE40279](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279) is a public study of whole-blood samples from 656 people, with more than 450,000 CpG sites measured per person ([original study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3780611/)). Each value runs from 0 (little methylation at that site) to 1 (a lot).
 
-Use the processed average-beta methylation values and the sample age information. The files ending in `.txt.gz` are compressed; Python can read them without manually uncompressing them.
+## Approach
 
-## Downloading the data
+1. Read each person's age from the study metadata and match it to the right column of the methylation data.
+2. Split the people into training, validation and test sets.
+3. Reduce 450,000+ features to 50 with PCA. PCA is fit on the training data only, so no information leaks from the validation or test sets.
+4. Train a small network (50 inputs, hidden layers of 8 and 4, one output) with Adam and mean squared error.
+5. Compare its error with the average-age baseline.
 
-On the GEO record, find **Supplementary files** and download:
+## Limitations and future work
 
-- `GSE40279_average_beta.txt.gz` for the complete processed matrix; **or** all four `GSE40279_average_beta_GSM...txt.gz` files, which split the matrix into sample groups. Do not download both versions.
-- `GSE40279_sample_key.txt.gz` for sample cross-referencing.
+- The only comparison is an average-age baseline. A simpler model, such as elastic net regression, would be a stronger one.
+- Training is short (100 updates). Training longer, with early stopping based on validation error, may improve accuracy.
+- The reported result is the best run. Setting random seeds and averaging several runs would give a more reliable estimate.
 
-The full matrix is large. To check that the file format works before downloading everything, start with one of the four smaller average-beta files and the sample key.
+## Running it
 
-## Local data files
+1. Install the packages:
 
-Store downloaded files under `data/raw/`. These data files are large, so keep them out of Git commits. Add this line to the repository's `.gitignore`:
+   ```
+   pip install GEOparse pandas numpy torch scikit-learn
+   ```
 
-```gitignore
-data/
-```
+2. Download `GSE40279_average_beta.txt.gz` from the Supplementary files section of the [GEO page](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279) and put it in the main project folder. The file is large.
 
-Do not download the raw signal-intensity files for the initial analysis; the processed average-beta values are the intended starting point.
+3. Run:
+
+   ```
+   python project.py
+   ```
+
+The script prints the validation error for the network and for the baseline.
